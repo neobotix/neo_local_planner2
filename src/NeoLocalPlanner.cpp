@@ -517,7 +517,7 @@ geometry_msgs::msg::TwistStamped NeoLocalPlanner::computeVelocityCommands(
       }
       have_obstacle = cost >= max_cost;
       obstacle_cost = fmax(obstacle_cost, cost);
-      
+
       if (pose_is_in_collision(pose)) {
         if (obstacle_dist <= collision_stop_distance) {
           have_collision = true;
@@ -526,19 +526,10 @@ geometry_msgs::msg::TwistStamped NeoLocalPlanner::computeVelocityCommands(
         }
       }
 
-      {
-        geometry_msgs::msg::PoseStamped tmp;
-        auto tmp1 = tf2::toMsg(pose);
-        tmp.header = position.header;
-        tmp.pose.position.x = tmp1.translation.x;
-        tmp.pose.position.y = tmp1.translation.y;
-        tmp.pose.position.z = tmp1.translation.z;
-        tmp.pose.orientation.x = tmp1.rotation.x;
-        tmp.pose.orientation.y = tmp1.rotation.y;
-        tmp.pose.orientation.z = tmp1.rotation.z;
-        tmp.pose.orientation.w = tmp1.rotation.w;
-        local_path.poses.push_back(tmp);
-      }
+      geometry_msgs::msg::PoseStamped projected_pose;
+      projected_pose.header = position.header;
+      tf2::toMsg(pose, projected_pose.pose);
+      local_path.poses.push_back(projected_pose);
 
       // Get the yaw angles from the first and last poses
       double yaw_first = createYawFromQuat(position.pose.orientation);
@@ -1256,7 +1247,7 @@ void NeoLocalPlanner::configure(
   costmap_ros_ = costmap_ros;
   costmap_ = costmap_ros_->getCostmap();
   collision_checker_ = std::make_unique<nav2_costmap_2d::
-    FootprintCollisionChecker<nav2_costmap_2d::Costmap2D *>>(costmap_);
+      FootprintCollisionChecker<nav2_costmap_2d::Costmap2D *>>(costmap_);
   collision_checker_->setCostmap(costmap_);
   tf_ = tf;
   plugin_name_ = name;
